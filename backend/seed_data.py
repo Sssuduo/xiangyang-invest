@@ -411,7 +411,8 @@ def init_database(app):
             'construction': {'add': True, 'edit': True, 'delete': True, 'batch_delete': True, 'import': True},
             'lead': {'view': True, 'add': True, 'edit': True, 'delete': True, 'assess': True, 'convert': True},
             'knowledge': {'view': True, 'add': True, 'edit': True, 'delete': True},
-            'chain': {'view': True, 'edit': True, 'convert': True}
+            'chain': {'view': True, 'edit': True, 'convert': True},
+            'audioTranscribe': {'view': True, 'add': True, 'delete': True}
         })
         db.session.add(demo)
         print('[种子数据] 业务用户账号已创建: demo / demo123')
@@ -421,8 +422,15 @@ def init_database(app):
     # 前端 hasPermission 会判定为无权限，导致「转线索/复核」按钮对存量账号不可见。
     for bu in BusinessUser.query.filter_by(role='user').all():
         bu_perms = bu.get_permissions()
+        changed = False
         if 'chain' not in bu_perms:
             bu_perms['chain'] = {'view': True, 'edit': True, 'convert': True}
+            changed = True
+        # 录音识别独立入口：为存量业务用户补上，否则菜单可见但页面提示无权限
+        if 'audioTranscribe' not in bu_perms:
+            bu_perms['audioTranscribe'] = {'view': True, 'add': True, 'delete': True}
+            changed = True
+        if changed:
             bu.set_permissions(bu_perms)
             db.session.add(bu)
 

@@ -41,6 +41,12 @@
                       <span v-if="row.permissions[mod.key].delete" class="perm-tag">删除</span>
                       <span v-else class="perm-tag perm-none">无</span>
                     </template>
+                    <template v-else-if="mod.key === 'audioTranscribe'">
+                      <span v-if="row.permissions[mod.key].view" class="perm-tag">使用</span>
+                      <span v-if="row.permissions[mod.key].add" class="perm-tag">上传</span>
+                      <span v-if="row.permissions[mod.key].delete" class="perm-tag">删除</span>
+                      <span v-if="!row.permissions[mod.key].view && !row.permissions[mod.key].add && !row.permissions[mod.key].delete" class="perm-tag perm-none">无</span>
+                    </template>
                     <template v-else-if="mod.key === 'chain'">
                       <span v-if="row.permissions[mod.key].view" class="perm-tag">查看</span>
                       <span v-if="row.permissions[mod.key].edit" class="perm-tag">复核</span>
@@ -134,6 +140,11 @@
                 :disabled="!form.permissions[mod.key]"
               >删除</el-checkbox>
             </template>
+            <template v-else-if="mod.key === 'audioTranscribe'">
+              <el-checkbox v-model="form.permissions[mod.key].view">使用录音识别</el-checkbox>
+              <el-checkbox v-model="form.permissions[mod.key].add">上传录音</el-checkbox>
+              <el-checkbox v-model="form.permissions[mod.key].delete">删除录音</el-checkbox>
+            </template>
             <template v-else-if="mod.key === 'chain'">
               <el-checkbox
                 v-model="form.permissions[mod.key].view"
@@ -210,7 +221,8 @@ const modules = [
   { key: 'lead', label: '招商线索研判' },
   { key: 'knowledge', label: '本地招商知识库' },
   { key: 'work_calendar', label: '工作日历管理' },
-  { key: 'chain', label: '产业链招商分析' }
+  { key: 'chain', label: '产业链招商分析' },
+  { key: 'audioTranscribe', label: '录音识别' }
 ]
 
 const users = ref([])
@@ -232,6 +244,11 @@ const defaultPermissions = () => {
     if (m.key === 'chain') {
       // 产业链招商分析：查看 + 复核 + 转线索（无增删改）
       p[m.key] = { view: true, edit: true, convert: true }
+      return
+    }
+    if (m.key === 'audioTranscribe') {
+      // 录音识别：独立入口，查看 + 上传 + 删除
+      p[m.key] = { view: true, add: true, delete: true }
       return
     }
     p[m.key] = { add: true, edit: true, delete: true, batch_delete: true, import: true }

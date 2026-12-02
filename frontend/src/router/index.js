@@ -200,6 +200,13 @@ const routes = [
     component: () => import('@/views/KnowledgeDrafts.vue'),
     meta: { requiresBusinessAuth: true }
   },
+  // ---- 录音识别（独立入口，复用现有 ASR 能力） ----
+  {
+    path: '/audio-transcribe',
+    name: 'AudioTranscribe',
+    component: () => import('@/views/AudioTranscribeView.vue'),
+    meta: { requiresBusinessAuth: true }
+  },
   // ---- 公文写作 ----
   {
     path: '/official-doc',
